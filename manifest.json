@@ -4,9 +4,17 @@
     "guid": "be7a0171-d6b0-4698-b0c1-8c90319602ce",
     "category": "General",
     "owner": "voirfilm-tv",
-    "overview": "Recherche locale et cache des nouveautés pour Jellyfin 12.4.",
+    "overview": "Recherche hybride et accueil adaptatif pour Jellyfin 12.4.",
     "description": "Index plein texte local, recherche sans accents, mots dans le désordre, correction légère des fautes, actualisation automatique, préparation des affiches et diagnostic. Conçu pour Jellyfin 12.4 avec SQLite. Aucune application supplémentaire à installer.",
     "versions": [
+      {
+        "version": "2.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-29T22:20:00Z",
+        "changelog": "Recherche par fragments et alias, index protégé, mode Ultra.cc, caches par utilisateur et diagnostic. Redémarrer Jellyfin.",
+        "sourceUrl": "https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/jellyfin-turbo/Jellyfin-Turbo-2.0.0.0.zip",
+        "checksum": "CACB81892296F67D436A00E786C318FE"
+      },
       {
         "version": "1.0.0.0",
         "targetAbi": "12.4.0.0",
