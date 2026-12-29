@@ -5,7 +5,7 @@
     "category": "General",
     "owner": "voirfilm-tv",
     "overview": "Recherche hybride et accueil adaptatif pour Jellyfin 12.4.",
-    "description": "Index plein texte local, recherche sans accents, mots dans le désordre, correction légère des fautes, actualisation automatique, préparation des affiches et diagnostic. Conçu pour Jellyfin 12.4 avec SQLite. Aucune application supplémentaire à installer.",
+    "description": "Jellyfin Turbo 2.0 améliore la recherche et la navigation dans Jellyfin 12.4. Retrouve un film par fragment de titre, année ou raccourci. Le mode Ultra.cc adapte l’indexation à la charge du serveur. Diagnostic et réglages intégrés, sans service supplémentaire.",
     "versions": [
       {
         "version": "2.0.0.0",
@@ -23,6 +23,7 @@
         "sourceUrl": "https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/jellyfin-turbo/Jellyfin-Turbo-1.0.0.0.zip",
         "checksum": "52005064E718FCF670F35C91035A37EE"
       }
-    ]
+    ],
+    "imageUrl": "https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/jellyfin-turbo/turbo-catalog-v2.jpg"
   }
 ]
