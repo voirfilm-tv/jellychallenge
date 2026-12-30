@@ -5,8 +5,16 @@
     "category": "General",
     "owner": "voirfilm-tv",
     "overview": "Recherche hybride et accueil adaptatif pour Jellyfin 12.4.",
-    "description": "Jellyfin Turbo 2.0 améliore la recherche et la navigation dans Jellyfin 12.4. Retrouve un film par fragment de titre, année ou raccourci. Le mode Ultra.cc adapte l’indexation à la charge du serveur. Diagnostic et réglages intégrés, sans service supplémentaire.",
+    "description": "Jellyfin Turbo 3.0 • Recherche par catégorie, index local en mémoire selon le budget, accueil personnalisé et diagnostic sur 7 jours. Conçu pour Jellyfin 12.4 avec SQLite. Aucune application supplémentaire à installer.",
     "versions": [
+      {
+        "version": "3.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-30T07:00:00Z",
+        "changelog": "Index en mémoire, reprise sur interruption, recherche par catégorie, caches adaptatifs, calibration, historique et autotest. Redémarrer Jellyfin.",
+        "sourceUrl": "https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/jellyfin-turbo/Jellyfin-Turbo-3.0.0.0.zip",
+        "checksum": "A7D679EB7A041A15FC9600EB4E8E18CA"
+      },
       {
         "version": "2.0.0.0",
         "targetAbi": "12.4.0.0",
