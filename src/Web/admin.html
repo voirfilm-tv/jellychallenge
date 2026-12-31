@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html><head><title>Jellyfin Family</title></head><body>
+<div id="familySettings" data-role="page" class="page type-interior pluginConfigurationPage">
+<div data-role="content"><div class="content-primary">
+<h1>Jellyfin Family · 0.1</h1>
+<p id="jfWarning"></p><form id="jfOptions"></form><p id="jfResult" role="status"></p>
+<h2>Diagnostic</h2><p id="jfStats"></p><section id="jfHomes"></section>
+</div></div>
+<script>
+(()=>{
+ const page=document.getElementById('familySettings'),get=id=>page.querySelector('#jf'+id);
+ if(page.dataset.ready)return;page.dataset.ready='1';
+ const fr=(document.documentElement.lang||navigator.language).startsWith('fr'),t=(a,b)=>fr?a:b;
+ const guid='18a34374-8495-4669-9f95-070948fd9088', form=get('Options');
+ get('Warning').textContent=t('Version expérimentale. Utilisez un serveur de test. Les affiches publiques et les appareils partagés ne sont pas protégés intégralement. Suspendez les foyers avant désinstallation.','Experimental. Use a test server. Public artwork and shared devices are not fully protected. Pause households before removal.');
+ const options={Enabled:t('Activer Family','Enable Family'),Children:t('Autoriser les enfants en test','Allow kids in testing'),Limit:t('Profils par foyer, compte principal inclus','Profiles including owner'),SelfService:t('Gestion autonome','Self service'),Kids:t('Interface Kids','Kids interface'),Web:t('Intégration web','Web integration'),PermitUnrated:t('Permettre au parent d’autoriser les titres non classés','Let parents allow unrated items')};
+ form.innerHTML=Object.entries(options).map(([k,v])=>'<p><label><input style="width:2em;height:1.6em;vertical-align:middle" name="'+k+'" type="'+(k==='Limit'?'number':'checkbox')+'" min="1" max="12" required> '+v+'</label></p>').join('')+'<button type="submit" class="raised button-submit block emby-button" disabled>'+t('Enregistrer','Save')+'</button>';
+ form.querySelectorAll('[type=checkbox]').forEach(el=>el.required=false);
+ function error(){get('Result').textContent=t('Vérifiez les droits et les données du plugin.','Check access and plugin data.');}
+ async function refresh(){
+  const cfg=await ApiClient.getPluginConfiguration(guid);
+  for(const k of Object.keys(options)){const el=form.elements[k];if(k==='Limit')el.value=cfg[k];else el.checked=!!cfg[k];}
+  form.querySelector('button').disabled=false;
+  const a=await ApiClient.getJSON(ApiClient.getUrl('Family/Admin'));
+  get('Stats').textContent='Jellyfin '+a.Server+' · ABI '+(a.Compatible?'OK':'!')+' · Turbo '+(a.Turbo||'—')+' · '+t('Enregistrement','Registration')+' '+a.InitMs.toFixed(2)+' ms · '+t('Pages enrichies','Injected pages')+' '+a.Injected+' · '+a.Bytes+' B · '+a.Homes.length+t(' foyers',' households');
+  get('Homes').replaceChildren();
+  for(const h of a.Homes){
+   const p=document.createElement('p'), b=document.createElement('button');
+   p.textContent=h.Name+' · '+h.Count+t(' profils dont ',' profiles including ')+h.Children+t(' enfants',' children')+' · '+h.Failures+t(' échecs PIN ',' PIN failures ');
+   b.className='raised emby-button';b.textContent=h.Paused?t('Réactiver','Resume'):t('Suspendre','Pause');
+   b.onclick=async()=>{try{await ApiClient.ajax({type:'POST',url:ApiClient.getUrl('Family/Pause/'+h.Id+'/'+(!h.Paused))});await refresh();}catch{error();}};
+   p.append(b);get('Homes').append(p);
+  }
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  try{
+   const cfg={};for(const k of Object.keys(options))cfg[k]=k==='Limit'?Number(form.elements[k].value):form.elements[k].checked;
+   await ApiClient.updatePluginConfiguration(guid,cfg);
+   get('Result').textContent=t('Réglages enregistrés. Rechargez Jellyfin Web.','Settings saved. Reload Jellyfin Web.');await refresh();
+  }catch{error();}
+ };
+ refresh().catch(error);
+})();
+</script></div></body></html>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.1.0.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <RootNamespace>Family</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <DebugType>none</DebugType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(JELLYFIN_DIR)/MediaBrowser.*.dll;$(JELLYFIN_DIR)/Jellyfin.*.dll;$(JELLYFIN_DIR)/Microsoft.EntityFrameworkCore*.dll" Private="false"/>
+    <EmbeddedResource Include="Web/*" />
+  </ItemGroup>
+  <Target Name="VerifyHost" BeforeTargets="ResolveReferences">
+    <GetAssemblyIdentity AssemblyFiles="$(JELLYFIN_DIR)/MediaBrowser.Controller.dll">
+      <Output TaskParameter="Assemblies" ItemName="Controller" />
+    </GetAssemblyIdentity>
+    <Error Condition="'%(Controller.Version)' != '12.4.0.0'" Text="Requires Jellyfin 12.4.0.0 binaries via JELLYFIN_DIR" />
+  </Target>
+</Project>

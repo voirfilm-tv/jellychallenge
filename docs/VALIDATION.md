@@ -1,0 +1,41 @@
+# Validation du 31 décembre 2026
+
+Serveur Linux x64 12.4.0, SQLite, Debian 13, boucle locale, chemin /jellyfin. Comptes fictifs, clips générés et métadonnées NFO locales. Aucune intervention sur un serveur de production. Les résultats décrivent les scénarios exécutés et ne certifient pas une protection universelle.
+
+| Essai | Résultat observé |
+| --- | --- |
+| Compilation Release, SDK 10.0.405 | Aucune erreur ni alerte. ZIP mono-DLL, JS et script du tableau de bord vérifiés avec Node. |
+| Catalogue temporaire | Détection, installation via l’API officielle, DLL identique à l’archive, redémarrage, options initialement désactivées, page d’administration servie et index web enrichi après activation. |
+| Comptes et Turbo 4.0.0.0 | Création de quatre profils supplémentaires, limite de cinq, refus d’un accès depuis un autre foyer et de l’administration pour un compte standard, changement de profil, renommage, modification d’âge et retrait. |
+| Session et PIN | Ancien jeton refusé, changement adulte sans PIN refusé, retour au propriétaire sans mot de passe refusé, verrouillage après cinq erreurs conservé au redémarrage, récupération par mot de passe. |
+| Trois films, classification US | L’enfant de 6 à 9 ans voit le titre G. Le titre R et le film sans classement sont absents. Pour le titre R, fiche, illustration authentifiée, informations de lecture et flux direct renvoient 403. Lecture autorisée du clip G. L’illustration anonyme est restée accessible dans le test initial. |
+| Série G et trois épisodes, Turbo actif | Saison et épisode G visibles. Épisode R et épisode sans classement masqués dans les listes et refusés en lecture directe. Lecture de l’épisode G réussie. |
+| Historique et favoris | Marquage du titre vu, date et nom dans l’historique parental, favoris parent et enfant distincts, favori enfant retrouvé après redémarrage. La reprise à un instant précis reste à tester. |
+| Concurrence avec Turbo | 12 recherches réparties sur 4 travailleurs avec sessions parent et enfant. Chaque liste correspondait au profil. Pas de test de charge en lecture vidéo simultanée. |
+| Désinstallation simulée | Retrait des fichiers plugin à l’arrêt et redémarrage. La liste des films reste filtrée et le script disparaît. Les contrôles supplémentaires de lecture directe ne sont plus garantis. |
+
+## Clients
+
+| Client | Validation |
+| --- | --- |
+| Jellyfin Web 12.4, Chromium 158, 1366 × 820 | Création depuis le formulaire, bascule, écran Kids et titre autorisé. |
+| Même navigateur, 375 × 812 | Recherche au clavier, une seule affiche autorisée, absence de débordement horizontal du dialogue, ouverture de la route native et retour au responsable par PIN et mot de passe. Taille simulée. |
+| Safari, Firefox, Android et iOS encapsulant Web, clients bureau | Non testés. Dépendent de la présence du script et de l’API web compatible sur la même origine. |
+| Android TV, Google TV, Swiftfin, Apple TV, Roku, WebOS | Aucun sélecteur natif ni interface Kids revendiqués. Les mots de passe techniques ne sont pas distribués. Le parcours de connexion aux profils secondaires sur ces clients reste indisponible. |
+
+## Performances
+
+Trois redémarrages par condition dans un laboratoire partagé, sur base vide déjà initialisée, sans Turbo. Mesures exploratoires sur la révision de développement précédant les dernières modifications de révocation et de filtrage des épisodes. Mesure du lancement jusqu’à la première réponse publique de version, puis RSS du processus et utilisation CPU sur une fenêtre de six secondes après six secondes d’attente. D’autres travaux de test ont partagé la machine. Les écarts ne peuvent pas être attribués avec précision au plugin.
+
+| Indicateur | Sans Family | Avec Family |
+| --- | ---: | ---: |
+| Démarrages, secondes | 12,574 / 10,810 / 11,685 | 14,493 / 10,639 / 12,529 |
+| Médiane, secondes | 11,685 | 12,529 |
+| RSS médiane du processus, Mio | 256,95 | 273,22 |
+| CPU médian du processus | 0,17 % | 0,17 % |
+
+Une transition parent vers enfant mesurée sur le binaire final avec Turbo a pris 92 ms côté API sur la boucle locale, sans rendu du navigateur. Une seule observation. Les objectifs de 20 Mio propres au plugin et de création en 30 secondes par un nouvel utilisateur ne sont pas établis. La durée d’enregistrement des services affichée dans le diagnostic ne mesure pas le redémarrage complet.
+
+## Travaux avant une version stable
+
+Vérifier sur une instance isolée comparable à l’hébergement cible le proxy HTTPS, le classement français, 21 000 fiches, les longues lectures, le transcodage et les sous-titres. Élargir les tests de collections, suggestions, pages imbriquées et révocation sur plusieurs appareils. Résoudre le cas des illustrations publiques. Éprouver la restauration, les politiques modifiées hors Family, les pannes de disque et les mises à niveau de schéma. Tester l’ergonomie avec des utilisateurs et des appareils réels. Aucun quota de temps, horaire, dérogation par titre ou total de minutes n’est annoncé.

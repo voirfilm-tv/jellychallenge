@@ -1,0 +1,73 @@
+name: Family 12.4
+on:
+  push:
+    branches: [jellyfin-family]
+    paths: ['src/**','tests/**','build.py','manifest.json','*.zip','.github/workflows/family.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      JELLYFIN_DIR: ${{ runner.temp }}/jf/jellyfin
+      WEB_DIR: ${{ runner.temp }}/web/usr/share/jellyfin/web
+      TURBO_ZIP: ${{ runner.temp }}/turbo.zip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.405
+      - name: Fetch and verify exact test dependencies
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://repo.jellyfin.org/files/server/linux/stable/v12.4/amd64/jellyfin_12.4-amd64.tar.xz -o server.tar.xz
+          curl -fsSL --retry 3 'https://repo.jellyfin.org/files/server/debian/latest-stable/amd64/jellyfin-web_12.4%2Bdeb13_all.deb' -o web.deb
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/6791192480b1e9223e1eea05851030e0abde7757/Jellyfin-Turbo-4.0.0.0.zip -o turbo.zip
+          sha256sum -c <<'HASH'
+          29831bfda5699018d1d3058085c6b837fb31da34b5eab3c98259aa12da80375f  server.tar.xz
+          30561fda7e4ec2f48cfc86119b7bdf7f9fe319ebdc22069a5096ba4999198b64  web.deb
+          b1fd14c18477e9e41f1dd5ca83c65d7979087b1a0cdd9f2ba0c1ed8f53a8adbe  turbo.zip
+          HASH
+          mkdir jf && tar xf server.tar.xz -C jf
+          dpkg-deb -x web.deb web
+          curl -fsSL --retry 3 https://files.pythonhosted.org/packages/a0/2d/43c8522a2038e9d0e7dbdf3a61195ecc31ca576fb1527a528c877e87d973/imageio_ffmpeg-0.6.0-py3-none-manylinux2014_x86_64.whl -o ffmpeg.whl
+          echo "c7e46fcec401dd990405049d2e2f475e2b397779df2519b544b8aab515195282  ffmpeg.whl" | sha256sum -c
+          mkdir utilities
+          unzip -p ffmpeg.whl 'imageio_ffmpeg/binaries/ffmpeg-linux*' > utilities/ffmpeg
+          chmod +x utilities/ffmpeg
+          echo "$RUNNER_TEMP/utilities" >> "$GITHUB_PATH"
+      - name: Build, check resources and compare the published DLL
+        run: |
+          sha256sum -c SHA256SUMS
+          unzip -p Jellyfin-Family-0.1.0.0.zip Jellyfin.Plugin.Family.dll > "$RUNNER_TEMP/catalog.dll"
+          python3 build.py
+          cmp "$RUNNER_TEMP/catalog.dll" src/bin/Release/net10.0/Jellyfin.Plugin.Family.dll
+          git restore -- '*.zip' manifest.json SHA256SUMS
+      - name: Test catalog, accounts and series
+        run: |
+          python3 tests/catalog.py
+          python3 tests/integration.py
+          python3 tests/series.py
+  preview:
+    needs: verify
+    if: github.ref == 'refs/heads/jellyfin-family' && github.repository == 'voirfilm-tv/jellychallenge'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish only a separately tagged prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          if ! gh release view family-v0.1.0.0 >/dev/null 2>&1; then
+            gh release create family-v0.1.0.0 --target "$GITHUB_SHA" --prerelease --latest=false --title "Jellyfin Family 0.1.0.0 • Test" --notes-file CHANGELOG.md Jellyfin-Family-0.1.0.0.zip manifest.json SHA256SUMS
+          fi
