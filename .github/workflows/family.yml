@@ -10,10 +10,6 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
-    env:
-      JELLYFIN_DIR: ${{ runner.temp }}/jf/jellyfin
-      WEB_DIR: ${{ runner.temp }}/web/usr/share/jellyfin/web
-      TURBO_ZIP: ${{ runner.temp }}/turbo.zip
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +21,9 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -eu
+          echo "JELLYFIN_DIR=$RUNNER_TEMP/jf/jellyfin" >> "$GITHUB_ENV"
+          echo "WEB_DIR=$RUNNER_TEMP/web/usr/share/jellyfin/web" >> "$GITHUB_ENV"
+          echo "TURBO_ZIP=$RUNNER_TEMP/turbo.zip" >> "$GITHUB_ENV"
           curl -fsSL --retry 3 https://repo.jellyfin.org/files/server/linux/stable/v12.4/amd64/jellyfin_12.4-amd64.tar.xz -o server.tar.xz
           curl -fsSL --retry 3 'https://repo.jellyfin.org/files/server/debian/latest-stable/amd64/jellyfin-web_12.4%2Bdeb13_all.deb' -o web.deb
           curl -fsSL --retry 3 https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/6791192480b1e9223e1eea05851030e0abde7757/Jellyfin-Turbo-4.0.0.0.zip -o turbo.zip
