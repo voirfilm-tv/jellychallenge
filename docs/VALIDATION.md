@@ -5,7 +5,8 @@ Serveur Linux x64 12.4.0, SQLite, Debian 13, boucle locale, chemin /jellyfin. Co
 | Essai | Résultat observé |
 | --- | --- |
 | Compilation Release, SDK 10.0.405 | Aucune erreur ni alerte. ZIP mono-DLL, JS et script du tableau de bord vérifiés avec Node. |
-| Catalogue temporaire | Détection, installation via l’API officielle, DLL identique à l’archive, redémarrage, options initialement désactivées, page d’administration servie et index web enrichi après activation. |
+| Catalogue temporaire puis manifeste GitHub public | Détection, installation via l’API officielle, DLL identique à l’archive, redémarrage, options initialement désactivées, page d’administration servie et index web enrichi après activation. |
+| Administration dans Chromium | Activation de Family et des enfants enregistrée dans le tableau de bord. Suspension par API, ancien jeton refusé et réactivation du foyer vérifiées. |
 | Comptes et Turbo 4.0.0.0 | Création de quatre profils supplémentaires, limite de cinq, refus d’un accès depuis un autre foyer et de l’administration pour un compte standard, changement de profil, renommage, modification d’âge et retrait. |
 | Session et PIN | Ancien jeton refusé, changement adulte sans PIN refusé, retour au propriétaire sans mot de passe refusé, verrouillage après cinq erreurs conservé au redémarrage, récupération par mot de passe. |
 | Trois films, classification US | L’enfant de 6 à 9 ans voit le titre G. Le titre R et le film sans classement sont absents. Pour le titre R, fiche, illustration authentifiée, informations de lecture et flux direct renvoient 403. Lecture autorisée du clip G. L’illustration anonyme est restée accessible dans le test initial. |
