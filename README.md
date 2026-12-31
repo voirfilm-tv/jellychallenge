@@ -6,6 +6,8 @@ Un compte existant peut créer un foyer. Chaque membre supplémentaire dispose d
 
 **Ne déployez pas cette préversion pour protéger de vrais enfants.** Les appareils partagés, les illustrations accessibles sans session et les clients tiers nécessitent encore des validations. Lisez [les limites](SECURITY.md) et [les essais](docs/VALIDATION.md) avant l’installation. Family et les profils enfants sont désactivés à l’installation.
 
+[Préversion GitHub](https://github.com/voirfilm-tv/jellychallenge/releases/tag/family-v0.1.0.0) · [Critères de publication](docs/ACCEPTATION.md) · [Tests automatisés](https://github.com/voirfilm-tv/jellychallenge/actions/runs/52961490217)
+
 ## Installation sur une instance isolée
 
 1. Vérifiez la version **12.4.0** dans le tableau de bord. Sauvegardez les données du serveur de test. Utilisez des comptes et des médias fictifs.

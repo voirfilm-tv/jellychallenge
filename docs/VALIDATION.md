@@ -11,7 +11,7 @@ Serveur Linux x64 12.4.0, SQLite, Debian 13, boucle locale, chemin /jellyfin. Co
 | Session et PIN | Ancien jeton refusé, changement adulte sans PIN refusé, retour au propriétaire sans mot de passe refusé, verrouillage après cinq erreurs conservé au redémarrage, récupération par mot de passe. |
 | Trois films, classification US | L’enfant de 6 à 9 ans voit le titre G. Le titre R et le film sans classement sont absents. Pour le titre R, fiche, illustration authentifiée, informations de lecture et flux direct renvoient 403. Lecture autorisée du clip G. L’illustration anonyme est restée accessible dans le test initial. |
 | Série G et trois épisodes, Turbo actif | Saison et épisode G visibles. Épisode R et épisode sans classement masqués dans les listes et refusés en lecture directe. Lecture de l’épisode G réussie. |
-| Historique et favoris | Marquage du titre vu, date et nom dans l’historique parental, favoris parent et enfant distincts, favori enfant retrouvé après redémarrage. La reprise à un instant précis reste à tester. |
+| Historique et favoris | Marquage du titre vu, date et nom dans l’historique parental, favoris parent et enfant distincts, favori enfant retrouvé après redémarrage. Sur un clip de 480 secondes, un arrêt déclaré à 120 secondes a été conservé pour l’enfant. La position du responsable est restée à zéro. Position enfant retrouvée après deux changements de profil, même une fois l’interface désactivée. Événements envoyés via API. |
 | Concurrence avec Turbo | 12 recherches réparties sur 4 travailleurs avec sessions parent et enfant. Chaque liste correspondait au profil. Pas de test de charge en lecture vidéo simultanée. |
 | Désinstallation simulée | Retrait des fichiers plugin à l’arrêt et redémarrage. La liste des films reste filtrée et le script disparaît. Les contrôles supplémentaires de lecture directe ne sont plus garantis. |
 
@@ -24,7 +24,22 @@ Serveur Linux x64 12.4.0, SQLite, Debian 13, boucle locale, chemin /jellyfin. Co
 | Safari, Firefox, Android et iOS encapsulant Web, clients bureau | Non testés. Dépendent de la présence du script et de l’API web compatible sur la même origine. |
 | Android TV, Google TV, Swiftfin, Apple TV, Roku, WebOS | Aucun sélecteur natif ni interface Kids revendiqués. Les mots de passe techniques ne sont pas distribués. Le parcours de connexion aux profils secondaires sur ces clients reste indisponible. |
 
-## Performances
+## Performances du paquet publié
+
+Reprise du protocole avec la DLL vérifiée de la release, la distribution portable Jellyfin FFmpeg 8.1.4 et ses outils. Base vide déjà initialisée, sans Turbo. Le premier lancement de préparation a été écarté. La durée va du démarrage du processus à la première réponse de version. Les relevés du processus Jellyfin entier couvrent une période de six secondes entre la sixième et la douzième seconde après cette réponse.
+
+| Ordre | Family | Délai en secondes | RSS en Mio | CPU du processus |
+| --- | --- | ---: | ---: | ---: |
+| 1 | absent | 7,900 | 253,40 | 8,50 % |
+| 2 | actif | 12,343 | 268,23 | 6,83 % |
+| 3 | actif | 8,179 | 263,47 | 9,33 % |
+| 4 | absent | 10,327 | 260,04 | 11,67 % |
+| 5 | absent | 10,266 | 254,33 | 11,50 % |
+| 6 | actif | 11,526 | 264,87 | 4,33 % |
+
+La médiane passe de 10,266 à 11,526 secondes et de 254,33 à 264,87 Mio de mémoire résidente. Les écarts observés sont de 1,260 seconde et de 10,54 Mio. Les tâches de maintenance de Jellyfin sont encore en cours sur cette fenêtre. Ces six observations sur machine partagée ne mesurent ni le CPU au repos stabilisé, ni le coût propre de Family, ni les performances du serveur cible.
+
+## Première série exploratoire, avant publication
 
 Trois redémarrages par condition dans un laboratoire partagé, sur base vide déjà initialisée, sans Turbo. Mesures exploratoires sur la révision de développement précédant les dernières modifications de révocation et de filtrage des épisodes. Mesure du lancement jusqu’à la première réponse publique de version, puis RSS du processus et utilisation CPU sur une fenêtre de six secondes après six secondes d’attente. D’autres travaux de test ont partagé la machine. Les écarts ne peuvent pas être attribués avec précision au plugin.
 
