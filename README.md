@@ -1,3 +1,5 @@
+![Jellyfin Family](family-catalog-v1.jpg)
+
 # Jellyfin Family
 
 **0.1.0.0 • Préversion pour serveur de test • Jellyfin Server et Web 12.4.0 • Debian 13 x64**

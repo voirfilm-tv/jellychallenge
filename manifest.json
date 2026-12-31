@@ -4,6 +4,7 @@
     "guid": "18a34374-8495-4669-9f95-070948fd9088",
     "category": "General",
     "owner": "voirfilm-tv",
+    "imageUrl": "https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/refs/heads/jellyfin-family/family-catalog-v1.jpg",
     "overview": "Version de test • Profils et espace Kids pour Jellyfin 12.4",
     "description": "Expérimental. Réservé à une instance de test. Activation administrateur nécessaire. Protection des appareils partagés et affiches publiques incomplète.",
     "versions": [
