@@ -17,6 +17,14 @@ Le responsable doit utiliser l’authentification locale avec mot de passe, pouv
 
 Les administrateurs disposent des routes Family/Admin et Family/Pause sous RequiresElevation. Les requêtes Family/Me et Family/Profiles exigent une session utilisateur. Family ne stocke aucun jeton. L’échange utilise les informations de l’appareil obtenues côté serveur. Les vérifications précèdent la fermeture de session et la création du nouveau jeton. Un échec de transition peut exiger une reconnexion. La session parent n’est jamais mise de côté pour un retour automatique.
 
+## Parcours et suggestions en 0.2.0.0
+
+Le sélecteur Web apparaît au chargement d’une session admissible. Après un changement explicite, un indicateur à usage unique limité à vingt secondes évite une double demande sur le rechargement de transition. Cet indicateur ne contient aucun jeton et ne confère aucun droit. Choisir la session déjà active ne requiert aucune nouvelle authentification.
+
+GET Family/Discover ne prend ni âge ni identifiant en paramètre. Le serveur vérifie la session, l’appareil, le foyer, la politique du profil enfant et l’activation de Kids. Il interroge le catalogue avec cet utilisateur. Les résultats des deux requêtes de découverte sont limités à 36 éléments chacune. Douze favoris au plus donnent des indications de genres. Aucun index supplémentaire ni traitement périodique.
+
+Le classement applique des préférences pour 3 à 5 ans, 6 à 8 ans, 9 à 11 ans, 12 à 14 ans et 15 à 17 ans. Les fiches sans classement reconnu, les genres sensibles identifiés, les favoris et les titres déjà vus ou en cours identifiés sont écartés. Avant 9 ans, quelques termes sensibles en français et anglais dans le résumé déclenchent une exclusion supplémentaire. Au plus 18 suggestions et 6 par thème. Ces heuristiques ne remplacent ni les autorisations Jellyfin ni une validation humaine. Le choix de l’âge est manuel, sans date de naissance.
+
 ## Construction sur un poste de développement
 
 Prévoir Python 3, Node, le SDK .NET 10.0.405, FFmpeg et les distributions Linux x64 Server et Web 12.4. Le SDK est fixé par global.json. Le fichier du workflow fournit les URL et les empreintes des dépendances de test. Utiliser uniquement des données fictives. Les tests lancent des serveurs temporaires sur l’interface de boucle locale. Ces dépendances et ports concernent uniquement le laboratoire.
@@ -27,6 +35,8 @@ export WEB_DIR=/chemin/absolu/web/usr/share/jellyfin/web
 python3 build.py
 sha256sum -c SHA256SUMS
 python3 tests/catalog.py
+UPGRADE=1 python3 tests/catalog.py
+python3 tests/discovery.py
 python3 tests/integration.py
 python3 tests/series.py
 python3 tests/resume.py

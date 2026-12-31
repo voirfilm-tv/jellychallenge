@@ -13,15 +13,15 @@
 | 7. Transition | Vérifiée sur Web et par API, retour au propriétaire avec mot de passe et PIN. |
 | 8. Contrôle serveur | Partiel. Cas films et épisodes vérifiés. Les affiches anonymes demeurent un obstacle. |
 | 9. Cloisonnement | Requêtes interfoyers refusées dans les cas testés. Aucun audit indépendant exhaustif. |
-| 10. Kids | Parcours Chromium bureau et mobile simulé. Fiche et lecteur natifs. |
+| 10. Kids | Sélecteur et parcours Chromium bureau et mobile simulé. Recommandations sur treize fiches de test. Fiche et lecteur natifs. |
 | 11. Simplicité | Parcours automatisé fonctionnel. Pas de mesure des trente secondes par un utilisateur novice. |
 | 12. Indépendance des droits face à l’interface | Politiques natives et vérifications serveur. Couverture incomplète des clients, des illustrations et des anciennes sessions sur d’autres appareils. |
 | 13. Redémarrage | Mesures exploratoires disponibles. Aucune conclusion sur une bibliothèque de production. |
 | 14. Turbo 4 | Même processus, recherches simultanées et permissions dans le laboratoire. Parcours complets du cache à grande échelle à vérifier. |
 | 15. Applications natives | Limites documentées. Aucune adaptation des applications TV. |
 | 16. Sécurité | Plusieurs scénarios critiques réussis, validation exhaustive en attente. |
-| 17. Retrait | Procédure documentée, désinstallation simulée. Pas encore de migration depuis une version publiée antérieurement. |
-| 18. Distribution | [Release](https://github.com/voirfilm-tv/jellychallenge/releases/tag/family-v0.1.0.0), fichiers téléchargés et comparés, [exécution GitHub](https://github.com/voirfilm-tv/jellychallenge/actions/runs/52961490217) réussie. |
+| 17. Retrait | Procédure documentée, désinstallation simulée. Passage de la 0.1.0.0 à la 0.2.0.0 testé depuis le catalogue local. |
+| 18. Distribution | [Première préversion](https://github.com/voirfilm-tv/jellychallenge/releases/tag/family-v0.1.0.0), fichiers téléchargés et comparés, [exécution GitHub](https://github.com/voirfilm-tv/jellychallenge/actions/runs/52961490217) réussie. [Suivi de la nouvelle préversion](https://github.com/voirfilm-tv/jellychallenge/actions/workflows/family.yml?query=branch%3Ajellyfin-family). |
 
 ## Prochaines validations par ordre de priorité
 

@@ -86,7 +86,7 @@ def run(l):
  assert names(child,'&isFavorite=true')==['Orbit Blue']
  print('OK lockout across reboot, reset and persisted favorites')
  l.stop()
- shutil.rmtree(l.base/'plugins/Jellyfin Family_0.1.0.0')
+ shutil.rmtree(l.base/'plugins/Jellyfin Family_0.2.0.0')
  print('Uninstalled',l.start())
  assert names(child)==['Orbit Blue']
  assert b'Family/ui.js' not in q('/web/index.html')

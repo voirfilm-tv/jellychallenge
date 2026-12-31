@@ -18,7 +18,7 @@ class Lab:
   (p/'config/network.xml').write_text(f"""<NetworkConfiguration><BaseUrl>/jellyfin</BaseUrl><InternalHttpPort>{self.port}</InternalHttpPort><PublicHttpPort>{self.port}</PublicHttpPort><EnableIPv4>true</EnableIPv4><EnableIPv6>false</EnableIPv6><EnableRemoteAccess>false</EnableRemoteAccess><LocalNetworkAddresses><string>127.0.0.1</string></LocalNetworkAddresses><AutoDiscovery>false</AutoDiscovery></NetworkConfiguration>""")
   self.http=urllib.request.build_opener(urllib.request.ProxyHandler({}))
  def install(self):
-  d=self.base/'plugins/Jellyfin Family_0.1.0.0'
+  d=self.base/'plugins/Jellyfin Family_0.2.0.0'
   d.mkdir(exist_ok=True)
   shutil.copy(ROOT/'src/bin/Release/net10.0/Jellyfin.Plugin.Family.dll',d)
  def turbo(self):
@@ -70,7 +70,7 @@ class Lab:
   for title,rating in [('Orbit Blue','G'),('Orbit Red','R'),('Orbit Grey','')]:
    f=p/title;f.mkdir()
    shutil.copy(p/'clip.mp4',f/(title+'.mp4'))
-   (f/'movie.nfo').write_text(f'<movie><title>{title}</title><mpaa>{rating}</mpaa><genre>Adventure</genre></movie>')
+   (f/'movie.nfo').write_text(f'<movie><title>{title}</title><mpaa>{rating}</mpaa><genre>Adventure</genre><genre>Family</genre><genre>Animation</genre></movie>')
    subprocess.run(['ffmpeg','-loglevel','error','-i',p/'clip.mp4','-frames:v','1',f/'poster.jpg'],check=True)
   (p/'clip.mp4').unlink()
   options={'EnableRealtimeMonitor':False,'EnableInternetProviders':False,'EnableChapterImageExtraction':False,'TypeOptions':[dict(Type='Movie',MetadataFetchers=[],ImageFetchers=[])]}

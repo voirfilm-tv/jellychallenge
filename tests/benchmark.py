@@ -6,7 +6,7 @@ try:
  rows=[]
  for enabled in (False,True,True,False,False,True):
   if enabled:l.install()
-  else:shutil.rmtree(l.base/'plugins/Jellyfin Family_0.1.0.0',ignore_errors=True)
+  else:shutil.rmtree(l.base/'plugins/Jellyfin Family_0.2.0.0',ignore_errors=True)
   elapsed=l.start()
   if enabled:l.enable()
   time.sleep(6)

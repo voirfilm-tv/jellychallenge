@@ -27,7 +27,7 @@ public sealed class Command
 
 [ApiController,Route("Family"),Authorize,ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public sealed class FamilyController(Accounts accounts, Vault vault,IUserManager users,ISessionManager sessions,
-    IDeviceManager devices,IServerApplicationHost host,ILibraryManager library,IUserDataManager data) : ControllerBase
+    IDeviceManager devices,IServerApplicationHost host,ILibraryManager library,IUserDataManager data,ILocalizationManager ratings) : ControllerBase
 {
     [HttpGet("ui.js"),HttpGet("ui.css"),AllowAnonymous]
     public IActionResult Asset()
@@ -73,10 +73,13 @@ public sealed class FamilyController(Accounts accounts, Vault vault,IUserManager
     [HttpGet("Me")]
     public Task<IActionResult> Me()=>Execute(null);
 
+    [HttpGet("Discover")]
+    public Task<IActionResult> Discover()=>Execute(null,true);
+
     [HttpPost("Profiles"),RequestSizeLimit(8192),Consumes("application/json")]
     public Task<IActionResult> Profiles([FromBody]Command input)=>Execute(input);
 
-    private async Task<IActionResult> Execute(Command? cmd)
+    private async Task<IActionResult> Execute(Command? cmd, bool discover=false)
     {
         if (!Plugin.Compatible || !Plugin.Options.Enabled || User.GetIsApiKey() || User.GetUserId()==Guid.Empty)
             return StatusCode(403);
@@ -100,10 +103,19 @@ public sealed class FamilyController(Accounts accounts, Vault vault,IUserManager
                 throw new Denied();
             var cfg=Plugin.Options;
             var limit=Math.Clamp(cfg.Limit,1,12);
+            if (discover)
+            {
+                var member=home?.Members.SingleOrDefault(x=>x.Id==uid);
+                if (primary || member is not {Age:>0} || !cfg.Kids) throw new Denied();
+                var kid=accounts.Validate(owner,member);
+                worker=await vault.Workers.WaitAsync(1500,HttpContext.RequestAborted);
+                if (!worker) return StatusCode(429);
+                return Ok(new { Items=Discovery.Select(library,data,ratings,kid,member.Age,HttpContext.RequestAborted) });
+            }
             if (cmd==null)
             {
                 return Ok(new { Current=uid,Owner=id,Name=owner.Username,CanManage=primary && cfg.SelfService,
-                    Limit=limit, HasPin=home!=null,cfg.Children,cfg.Kids,PermitUnrated=primary && cfg.PermitUnrated,
+                    Thresholds=primary ? accounts.Thresholds() : [], Limit=limit, HasPin=home!=null,cfg.Children,cfg.Kids,PermitUnrated=primary && cfg.PermitUnrated,
                     CanDownload=primary && rights.EnableContentDownloading,
                     Members=(home?.Members??[]).Where(x=>cfg.Children || x.Age==0).Select(x=>new {
                         x.Id,x.Name,x.Avatar,Age=primary?x.Age:x.Age>0?1:0,
@@ -172,7 +184,7 @@ public sealed class FamilyController(Accounts accounts, Vault vault,IUserManager
                 return NoContent();
             }
             if (cmd.Action is not ("add" or "edit") || cmd.Name.Trim().Length is <1 or >24 ||
-                cmd.Name.Any(char.IsControl) || cmd.Avatar is <0 or >7 || cmd.Age is not (0 or 3 or 6 or 10 or 13 or 16)
+                cmd.Name.Any(char.IsControl) || cmd.Avatar is <0 or >7 || (cmd.Age!=0 && cmd.Age is <3 or >17)
                 || (cmd.Age>0 && !cfg.Children) || (cmd.Unrated && !cfg.PermitUnrated)
                 || cmd.Tags.Length>320 || cmd.Tags.Contains('|') || cmd.Tags.Any(char.IsControl))
                 throw new Denied("input",400);

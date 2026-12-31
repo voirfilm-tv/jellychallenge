@@ -9,6 +9,14 @@
     "description": "Expérimental. Réservé à une instance de test. Activation administrateur nécessaire. Protection des appareils partagés et affiches publiques incomplète.",
     "versions": [
       {
+        "version": "0.2.0.0",
+        "targetAbi": "12.4.0.0",
+        "timestamp": "2026-12-31T12:30:00Z",
+        "changelog": "Sélecteur à chaque connexion web, bouton près de l’avatar, âge de référence et sélection Kids par profil. Redémarrer puis actualiser Jellyfin Web.",
+        "sourceUrl": "https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/refs/heads/jellyfin-family/Jellyfin-Family-0.2.0.0.zip",
+        "checksum": "FEC171F22E0EEC6DD95E39E8C6C52390"
+      },
+      {
         "version": "0.1.0.0",
         "targetAbi": "12.4.0.0",
         "timestamp": "2026-12-31T11:55:00Z",

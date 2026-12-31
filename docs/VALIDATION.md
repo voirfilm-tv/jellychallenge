@@ -2,6 +2,18 @@
 
 Serveur Linux x64 12.4.0, SQLite, Debian 13, boucle locale, chemin /jellyfin. Comptes fictifs, clips générés et métadonnées NFO locales. Aucune intervention sur un serveur de production. Les résultats décrivent les scénarios exécutés et ne certifient pas une protection universelle.
 
+## Révision 0.2.0.0
+
+* Tests de recommandations avec Turbo actif sur treize fiches fictives aux classifications françaises et américaines. Âges successifs de 4, 8, 11, 14 et 17 ans. Résultats distincts selon les tranches. Avant 9 ans, un dessin animé FR-TP dont seul le résumé mentionne la guerre est écarté. À 11 ans, la fiche préscolaire disparaît. Vérification des exclusions pour les fiches non classées, les titres déjà vus, les favoris et les thèmes horreur et guerre. Un nouveau favori modifie le signal de proximité d’une autre suggestion. Aucun test de pertinence éditoriale sur le catalogue de production.
+* Web Chromium, bureau et téléphone simulé. Sélecteur dès le premier compte, bouton près de l’avatar, création et passage en Kids, rechargement du profil enfant, fiche et retour au responsable. Aucune validation sur Safari ou sur un thème personnalisé.
+* Régression des comptes, du verrouillage, du filtrage de films et d’épisodes et de la désinstallation simulée. Contrôle du ZIP lors de l’installation par catalogue local.
+
+* Depuis le catalogue local, installation de la 0.1.0.0, création du foyer, exécution de la tâche de mise à jour et redémarrage en 0.2.0.0. Identifiant, nom et âge du profil, activation et fonctionnement du PIN conservés. Une DLL simplement copiée dans le dossier des extensions peut avoir la mise à jour automatique désactivée.
+
+## Référence initiale 0.1.0.0
+
+Les mesures de performance et les résultats détaillés ci-dessous concernent cette première préversion.
+
 | Essai | Résultat observé |
 | --- | --- |
 | Compilation Release, SDK 10.0.405 | Aucune erreur ni alerte. ZIP mono-DLL, JS et script du tableau de bord vérifiés avec Node. |

@@ -4,7 +4,7 @@ from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
 def run(*cmd,**opts):
  subprocess.run(cmd,check=True,**opts)
-version='0.1.0.0'
+version='0.2.0.0'
 name='Jellyfin-Family-'+version+'.zip'
 url='https://raw.githubusercontent.com/voirfilm-tv/jellychallenge/refs/heads/jellyfin-family/'
 guid='18a34374-8495-4669-9f95-070948fd9088'
@@ -24,9 +24,12 @@ item=dict(name='Jellyfin Family',guid=guid,category='General',owner='voirfilm-tv
  imageUrl=url+'family-catalog-v2.jpg',
  overview='Version de test • Profils et espace Kids pour Jellyfin 12.4',
  description='Expérimental. Réservé à une instance de test. Activation administrateur nécessaire. Protection des appareils partagés et affiches publiques incomplète.',
- versions=[dict(version=version,targetAbi='12.4.0.0',timestamp='2026-12-31T11:55:00Z',
- changelog='Première préversion. Comptes distincts, PIN, interface Kids et contrôle des accès directs. Voir SECURITY.md avant installation.',
+ versions=[dict(version=version,targetAbi='12.4.0.0',timestamp='2026-12-31T12:30:00Z',
+ changelog='Sélecteur à chaque connexion web, bouton près de l’avatar, âge de référence et sélection Kids par profil. Redémarrer puis actualiser Jellyfin Web.',
  sourceUrl=url+name,checksum=hashlib.md5(raw,usedforsecurity=False).hexdigest().upper())])
+previous=json.loads(Path('manifest.json').read_text())[0]
+assert previous['guid']==guid
+item['versions'].extend(v for v in previous['versions'] if v['version']!=version)
 Path('manifest.json').write_text(json.dumps([item],ensure_ascii=False,indent=2)+'\n')
 Path('SHA256SUMS').write_text(hashlib.sha256(raw).hexdigest()+'  '+name+'\n')
 print(Path('SHA256SUMS').read_text())

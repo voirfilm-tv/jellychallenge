@@ -10,6 +10,7 @@ let fr=(document.documentElement.lang || navigator.language).startsWith('fr');
 const t=(a,b)=>fr?a:b;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let api,me,current,brand,seen='',loading=false,sequence=0,detail=false,busy=false,attempted='';
+let selecting=false, handoff=false, activeToken='', failedToken='';
 const $=q=>root.querySelector(q);
 const errors=()=>({
  pin:t('Code incorrect.','Incorrect PIN.'),locked:t('Trop de tentatives. Réessayez dans 15 minutes.','Try again in 15 minutes.'),
@@ -52,13 +53,27 @@ const primary=()=>me.Current===me.Owner;
 const child=()=>!!current?.Age && me.Kids;
 const all=()=>[{Name:me.Name,Id:me.Owner,Avatar:0,Age:0},...me.Members];
 const get=id=>all().find(x=>x.Id===id);
-const ageLabel=a=>({3:'3 – 5',6:'6 – 9',10:'10 – 12',13:'13 – 15',16:'16 – 17'})[a]+' '+t('ans','years');
-function view(content,kids=false) {
+const ageLabel=a=>a+' '+t('ans','years');
+function describeAge(){
+ const field=$('#age select');
+ if(!field)return;
+ const a=Number(field.value);
+ const ceiling=me.Thresholds.filter(v=>v<=a).at(-1);
+ const hint=a<6?t('Petites histoires et animation en famille','Short stories and family animation')
+  :a<9?t('Dessins animés et comédies en famille','Family cartoons and comedy')
+  :a<12?t('Aventures, animaux et découvertes','Adventure, animals and discovery')
+  :a<15?t('Aventure, fantastique et sciences','Adventure, fantasy and science')
+  :t('Cinéma ado, musique et documentaires','Teen movies, music and documentaries');
+ const rating=ceiling===0?t('Tous publics','General audiences'):ceiling!=null?ceiling+'+':t('Indisponible','Unavailable');
+ $('#age small').textContent=hint+' · '+t('Plafond Jellyfin ','Jellyfin limit ')+rating;
+}
+function view(content,kids=false,choose=false) {
  sequence++;
  const dialog=$('dialog');
- dialog.className=kids?'kids':'';
- dialog.innerHTML='<header><div class="brand">'+esc(brand)+(kids?' Kids':'')+'</div>'+
- (kids?'<div class="line">'+avatar(current.Avatar)+button(esc(current.Name)+' ﹀','pick')+'</div>':button(t('Retour','Back'),'close','flat'))+
+ dialog.className=kids?'kids':choose?'chooser':'';
+ const actions=kids?'<div class="line">'+avatar(current.Avatar)+button(esc(current.Name)+' ﹀','pick')+'</div>':
+    choose && selecting?'':button(t('Retour','Back'),choose?'close':'back','flat');
+ dialog.innerHTML='<header><div class="brand">'+esc(brand)+(kids?' Kids':'')+'</div>'+actions+
  '</header><main>'+content+'<div role="alert" class="center"></div></main>';
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
@@ -67,10 +82,15 @@ function view(content,kids=false) {
 }
 function picker() {
  const canAdd=me.CanManage && all().length<me.Limit;
- view('<div class="center"><h1>'+t('Qui regarde ?','Who’s watching?')+'</h1><div class="faces">'+
- all().map(x=>button(avatar(x.Avatar)+esc(x.Name)+'<small>'+(x.Age?t('Enfant','Kids'):x.Id===me.Owner?t('Principal','Owner'):t('Adulte','Adult'))+'</small>','open:'+x.Id,'face')).join('')+
- (canAdd?button('<span class="plus">+</span>'+t('Ajouter','Add'),'new','face'):'')+'</div>'+
- (me.CanManage && me.HasPin?button(t('Gérer les profils','Manage profiles'),'manage'):'')+'</div>');
+ const faces=all().map(x=>{
+  const role=x.Age?t('Enfant','Kids'):x.Id===me.Owner?t('Principal','Owner'):t('Adulte','Adult');
+  const lock=x.Id!==me.Current && !x.Age?'<span class="lock" aria-label="PIN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>':'';
+  return button('<span class="portrait">'+avatar(x.Avatar)+lock+'</span>'+esc(x.Name)+'<small>'+role+'</small>','open:'+x.Id,'face');
+ }).join('');
+ view('<div class="center"><h1>'+t('Qui regarde ?','Who’s watching?')+'</h1>'+
+   (canAdd && !me.Members.length?'<p>'+t('Choisis ton profil ou ajoute un membre de la famille.','Choose your profile or add a family member.')+'</p>':'')+
+   '<div class="faces">'+faces+(canAdd?button('<span class="plus">+</span>'+t('Ajouter un profil','Add profile'),'new','face add'):'')+'</div>'+
+   (me.CanManage && me.HasPin?button(t('Gérer les profils','Manage profiles'),'manage','manage'):'')+'</div>',false,true);
 }
 function manage(){
  view('<div class="box"><h1>'+t('Ma famille','My family')+'</h1>'+me.Members.map(x=>'<div class="row">'+avatar(x.Avatar)+'<span>'+esc(x.Name)+'<small>'+(x.Age?ageLabel(x.Age):t('Adulte','Adult'))+'</small></span>'+
@@ -84,7 +104,7 @@ function edit(x) {
  '<label>'+t('Prénom','Name')+'<input name="Name" value="'+esc(x.Name)+'" maxlength="24" required></label>'+
  '<fieldset><legend>Avatar</legend><div class="avatars">'+palette.map((_,i)=>'<button type="button" aria-label="Avatar '+(i+1)+'" aria-pressed="'+(x.Avatar===i)+'" data-act="avatar:'+i+'">'+avatar(i)+'</button>').join('')+'</div></fieldset>'+
  (isNew && me.Children?check('Child',t('Profil enfant','Kids profile'),false):'')+
- '<div id="age" '+(x.Age?'':'hidden')+'><label>'+t('Tranche d’âge','Age group')+'<select name="Age">'+[3,6,10,13,16].map(a=>'<option value="'+a+'" '+(x.Age===a?'selected':'')+'>'+ageLabel(a)+'</option>').join('')+'</select></label></div>'+
+ '<div id="age" '+(x.Age?'':'hidden')+'><label>'+t('Âge de référence','Viewing age')+'<select name="Age">'+Array.from({length:15},(_,i)=>i+3).map(a=>'<option value="'+a+'" '+(x.Age===a?'selected':'')+'>'+ageLabel(a)+'</option>').join('')+'</select></label><small aria-live="polite"></small></div>'+
  (!isNew?'<details><summary>'+t('Règles de visionnage','Viewing rules')+'</summary>'+
  (x.Age && me.PermitUnrated?check('Unrated',t('Autoriser les titres non classés','Allow unrated titles'),x.Unrated):'')+
  check('Autoplay',t('Épisode suivant automatique','Autoplay next episode'),x.Autoplay)+
@@ -92,6 +112,7 @@ function edit(x) {
  '<label>'+t('Étiquettes à bloquer, séparées par une virgule','Blocked tags, comma separated')+'<input name="Tags" maxlength="320" value="'+esc(x.Tags.join(', '))+'"></label></details>':'')+
  labelPin(!me.HasPin)+(!me.HasPin?password():'')+save(t('Enregistrer','Save'))+
  (!isNew?button(t('Retirer du foyer','Remove profile'),'remove:'+x.Id,'danger flat'):'')+'</form>');
+ describeAge();
 }
 function confirmAction(action,x){
  const message={reset:t('Nouveau code','New PIN'),remove:t('Retirer ce profil ?','Remove this profile?'),history:t('Historique','History'),switch:t('Changer de profil','Switch profile')}[action];
@@ -103,8 +124,8 @@ async function submit(body) {
  const r=await post(body);
  if(body.Action==='switch'){
   if(!r.User?.Id||!r.AccessToken||r.User.Id!==body.Id)throw Error('denied');
-  mount.hidden=true;
-  try {await api.onAuthenticated(api,r);sessionStorage.setItem('family-picked',r.User.Id);}
+  handoff=true;mount.hidden=true;
+  try {await api.onAuthenticated(api,r);sessionStorage.setItem('family-switch',JSON.stringify({id:r.User.Id,server:api.serverId(),at:Date.now()}));}
   finally {location.hash='/home';location.reload();}
   return;
  }
@@ -116,11 +137,14 @@ async function submit(body) {
  me=await call('Family/Me');picker();
 }
 const icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 4H21V20H3ZM3 9H21M8 4L11 9M15 4L18 9','M2 5H22V18H2ZM8 21H16','M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z','M16 16L22 22M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10'];
+function posterUrl(x){
+ return api.getUrl('Items/'+x.Id+'/Images/Primary',{maxWidth:320,...(x.ImageTags?.Primary?{tag:x.ImageTags.Primary}:{})});
+}
 function cards(title,items) {
  if(!items.length)return '';
  return (title?'<h2>'+esc(title)+'</h2>':'')+'<div class="grid">'+items.map((x,i)=>{
- const src=api.getUrl('Items/'+x.Id+'/Images/Primary',{maxWidth:300,tag:x.ImageTags?.Primary});
- return button((x.ImageTags?.Primary?'<img loading="lazy" alt="" src="'+esc(src)+'">':avatar(i%8))+esc(x.Name),'watch:'+x.Id,'poster');
+ const src=posterUrl(x);
+ return button((x.Poster||x.ImageTags?.Primary?'<img loading="lazy" alt="" src="'+esc(src)+'">':avatar(i%8))+esc(x.Name),'watch:'+x.Id,'poster');
  }).join('')+'</div>';
 }
 async function kids(tab=0,term='',start=0){
@@ -134,25 +158,48 @@ async function kids(tab=0,term='',start=0){
  const query={recursive:true,includeItemTypes:tab===1?'Movie':tab===2?'Series':'Movie,Series',fields:'Genres',limit:18,startIndex:start,sortBy:'SortName'};
  if(tab===3)query.isFavorite=true;
  if(tab===4)query.searchTerm=term;
- if(tab===0)Object.assign(query,{sortBy:'DateCreated',sortOrder:'Descending'});
- const [r,resume,favs]=await Promise.all([call('Items?'+new URLSearchParams(query)),...(tab===0?[call('UserItems/Resume?limit=6&mediaTypes=Video'),call('Items?recursive=true&includeItemTypes=Movie,Series&isFavorite=true&limit=6')]:[])]);
- if(ticket!==sequence)return;
- const items=r.Items||[];
  if(tab){
+  const r=await call('Items?'+new URLSearchParams(query));
+  if(ticket!==sequence)return;
+  const items=r.Items||[];
   area.innerHTML=cards('',items)+(items.length?'':'<p>'+t('Aucun titre ici pour le moment.','No titles here yet.')+'</p>')+
    (start?button(t('Précédent','Previous'),'prev'):'')+(start+18<r.TotalRecordCount?button(t('Suivant','Next'),'next'):'');
   for(const [name,n] of [['prev',-18],['next',18]])$('[data-act="'+name+'"]')?.addEventListener('click',()=>kids(tab,term,start+n).catch(showError));
   return;
  }
- const featured=items[0];
- let html=featured?'<div class="hero"><div><h1>'+esc(featured.Name)+'</h1>'+button(t('Découvrir','Explore'),'watch:'+featured.Id)+'</div>'+avatar(current.Avatar)+'</div>':'';
- html+=cards(t('Continuer à regarder','Continue watching'),resume.Items||[])+cards(labels[3],favs.Items||[]);
- const rest=new Set(items.slice(1));
- for(const [label,re] of [[t('Aventures','Adventure'),/aventur|adventur/i],[t('Pour rire','Laughs'),/com[eé]d/i],[t('Dessins animés','Cartoons'),/animat/i],[t('Découvertes','Discoveries'),/document/i],[t('Magie','Magic'),/fantas/i]]){
-  const row=Array.from(rest).filter(x=>x.Genres?.some(g=>re.test(g))).slice(0,6);
-  row.forEach(x=>rest.delete(x));html+=cards(label,row);
+ const [r,resume,favs]=await Promise.all([
+  call('Family/Discover').catch(()=>null),
+  call('UserItems/Resume?limit=6&mediaTypes=Video').catch(()=>null),
+  call('Items?recursive=true&includeItemTypes=Movie,Series&isFavorite=true&limit=6').catch(()=>null)
+ ]);
+ if(ticket!==sequence)return;
+ const used=new Set();
+ const unique=list=>(list?.Items||[]).filter(x=>!used.has(x.Id) && used.add(x.Id));
+ const watching=unique(resume),favorites=unique(favs);
+ for(const x of watching)if(x.SeriesId)used.add(x.SeriesId);
+ const [featured,...rest]=unique(r);
+ const groups={little:t('Pour les petits','Little stories'),nature:t('Animaux et nature','Animals and nature'),
+  learn:t('Découvertes','Discoveries'),fun:t('Pour rire','Laughs'),adventure:t('Aventures','Adventures'),
+  cartoons:t('Dessins animés','Cartoons'),teen:t('À découvrir','Explore'),family:t('En famille','Family time')};
+ let html='';
+ if(featured){
+  const visual=featured.Poster?'<img alt="" src="'+esc(posterUrl(featured))+'">':avatar(current.Avatar);
+  const reason=featured.Similar?t('Dans le style de tes favoris','Inspired by your favorites'):groups[featured.Group];
+  html='<div class="hero"><div><strong>'+esc(reason)+'</strong><h1>'+esc(featured.Name)+'</h1><p>'+esc(featured.Rating)+
+   (featured.Minutes?' · '+featured.Minutes+' min':'')+'</p>'+button(t('Découvrir','Explore'),'watch:'+featured.Id)+'</div>'+visual+'</div>';
  }
- area.innerHTML=html+cards(t('À découvrir','Explore'),Array.from(rest).slice(0,6))||'<p>'+t('Aucun titre disponible.','No titles available.')+'</p>';
+ html+=cards(t('Continuer à regarder','Continue watching'),watching)+cards(labels[3],favorites);
+ const rows=new Map();
+ for(const x of rest) {
+  const name=groups[x.Group]||groups.family;
+  if(!rows.has(name))rows.set(name,[]);
+  rows.get(name).push(x);
+ }
+ for(const [name,items] of [...rows].slice(0,4))html+=cards(name,items);
+ if(!r)html+='<p>'+t('Sélection indisponible pour le moment.','Picks are unavailable right now.')+'</p>'+button(t('Réessayer','Retry'),'nav:0');
+ area.innerHTML=html||'<div class="empty"><h2>'+t('Que veux-tu regarder ?','What would you like to watch?')+'</h2><p>'+
+  t('Pas encore de sélection pour ton profil. Explore les films et séries autorisés.','No picks yet. Browse the movies and series available to you.')+'</p>'+
+  button(labels[1],'nav:1','primary')+' '+button(labels[2],'nav:2')+'</div>';
 }
 function showError(e){
  const el=$('[role=alert]');
@@ -164,10 +211,11 @@ async function protect(fn){
  finally{busy=false;}
 }
 function close(){
+ selecting=false;
  if(child()){kids().catch(showError);return;}
  $('dialog').close();
 }
-root.addEventListener('change',e=>{if(e.target.name==='Child')$('#age').hidden=!e.target.checked;});
+root.addEventListener('change',e=>{if(e.target.name==='Child')$('#age').hidden=!e.target.checked;if(e.target.name==='Age')describeAge();});
 root.addEventListener('submit',e=>{
  e.preventDefault();
  const form=e.target, action=form.dataset.action;
@@ -185,10 +233,9 @@ root.addEventListener('submit',e=>{
 });
 root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');
- if(!b||busy)return;
+ if(!b||busy||handoff)return;
  const [act,id]=b.dataset.act.split(':');
- if(act==='dock' && child())kids().catch(showError);
- else if(act==='dock'||act==='pick'||act==='back')picker();
+ if(act==='pick'||act==='back')picker();
  if(act==='close')close();
  if(act==='manage')manage();
  if(act==='new')edit();
@@ -216,36 +263,103 @@ function addMenu(){
  entry.onclick=()=>{list.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));picker();};
  list.prepend(entry);
 }
-document.addEventListener('click',()=>setTimeout(addMenu,100),true);
+// The toolbar belongs to Jellyfin Web. Keep the dialog outside React so rerenders
+// never detach an open picker. Observe only toolbar replacement, not the media grid.
+const slot=document.createElement('span');
+slot.id='jf-family-shortcut';
+const shortcut=slot.attachShadow({mode:'open'});
+let placementTimer;
+const layoutObserver=new MutationObserver(()=>{if(!slot.isConnected || !slot.previousElementSibling)scheduleLayout();});
+const avatarSelector='button[aria-controls="app-user-menu"]';
+function position(){
+ if(!me||handoff)return;
+ const avatar=document.querySelector(avatarSelector);
+ const hidden=/\/(video|playback|login|selectserver|dashboard)(?:[/?]|$)/i.test(location.hash);
+ slot.hidden=hidden;
+ if(hidden)return;
+ const target=avatar?.parentElement;
+ if(target && avatar.getClientRects().length && target.parentElement){
+  slot.className='inline';
+  if(slot.nextElementSibling!==target)target.before(slot);
+  layoutObserver.disconnect();
+  layoutObserver.observe(target.parentElement,{childList:true});
+  if(target.parentElement.parentElement)layoutObserver.observe(target.parentElement.parentElement,{childList:true});
+ }else{
+  slot.className='floating';
+  if(slot.parentElement!==document.body)document.body.append(slot);
+ }
+}
+function scheduleLayout(){
+ clearTimeout(placementTimer);
+ placementTimer=setTimeout(position,100);
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest?.(avatarSelector))setTimeout(addMenu,60);
+},true);
+window.addEventListener('resize',scheduleLayout);
 function render(){
- root.innerHTML='<link rel="stylesheet" href="'+esc(css)+'"><button id="dock" data-act="dock">'+(child()?t('Accueil Kids','Kids home'):t('Profils','Profiles'))+'</button><dialog></dialog>';
- $('dialog').addEventListener('cancel',e=>{e.preventDefault();close();});
+ mount.hidden=false;
+ root.innerHTML='<link rel="stylesheet" href="'+esc(css)+'"><dialog aria-label="'+t('Profils','Profiles')+'"></dialog>';
+ $('dialog').addEventListener('cancel',e=>{
+  e.preventDefault();
+  if(busy)return;
+  if($('dialog').classList.contains('chooser')){if(!selecting)close();}
+  else if(!$('dialog').classList.contains('kids'))picker();
+ });
+ const label=child()?t('Accueil Kids','Kids home'):t('Profils','Profiles');
+ shortcut.innerHTML='<link rel="stylesheet" href="'+esc(css)+'"><button id="dock" aria-haspopup="dialog">'+avatar(current.Avatar)+'<span>'+label+'</span></button>';
+ shortcut.querySelector('button').onclick=()=>{if(child())kids().catch(showError);else picker();};
+ position();
+ for(const ms of [300,1200,3500])setTimeout(position,ms);
+}
+function clearSession(){
+ layoutObserver.disconnect();slot.remove();root.replaceChildren();
+ document.querySelector('#app-user-menu [data-family]')?.remove();
+ seen='';attempted='';me=null;current=null;activeToken='';failedToken='';detail=false;selecting=false;sequence++;
+}
+function switchedHere(id){
+ // This one-use marker prevents a second prompt on the reload following an
+ // explicit choice. It never authenticates the visitor or changes permissions.
+ try{
+  const x=JSON.parse(sessionStorage.getItem('family-switch'));
+  sessionStorage.removeItem('family-switch');
+  return x?.id===id && x.server===api.serverId() && Date.now()-x.at>=0 && Date.now()-x.at<20000 &&
+    performance.getEntriesByType('navigation')[0]?.type==='reload';
+ }catch{return false;}
 }
 async function connect(){
+ if(handoff)return;
  const client=window.ApiClient;
- const id=client?.getCurrentUserId?.();
- if(!id || !client?.accessToken?.()){
-  seen='';attempted='';me=null;root.replaceChildren();return;
+ const id=client?.getCurrentUserId?.(),token=client?.accessToken?.();
+ if(!id || !token){
+  if(me||attempted)clearSession();
+  return;
  }
- if(seen===id && me){
-  if($('#dock'))$('#dock').hidden=/video|playback/i.test(location.hash);
+ if(seen===id && activeToken===token && me){
+  position();
   if(child() && detail && !/details|video|playback/i.test(location.hash)){detail=false;await kids();}
   return;
  }
- if(loading || attempted===id || typeof client.onAuthenticated!=='function')return;
+ if(loading || (attempted===id && token===failedToken) || typeof client.onAuthenticated!=='function')return;
+ clearSession();
  loading=true;
  try{
   api=client;
-  const state=await call('Family/Me').catch(e=>{if(['denied','ineligible'].includes(e.message))attempted=id;throw e;});
-  if(state.Current!==client.getCurrentUserId())return;
-  me=state;seen=id;current=get(id);brand=api.serverInfo()?.Name||'Jellyfin';
+  const state=await call('Family/Me').catch(e=>{
+   if(['denied','ineligible'].includes(e.message)){attempted=id;failedToken=token;}
+   throw e;
+  });
+  if(state.Current!==client.getCurrentUserId()||client.accessToken()!==token||client!==window.ApiClient)return;
+  me=state;seen=id;activeToken=token;current=get(id);brand=api.serverInfo()?.Name||'Jellyfin';
   fr=(document.documentElement.lang||navigator.language).startsWith('fr');
   render();
-  const last=sessionStorage.getItem('family-picked');
-  sessionStorage.removeItem('family-picked');
-  if(child())await kids();
-  else if(primary() && me.Members.length && last!==id)picker();
- }finally{loading=false;}
+  selecting=!switchedHere(id);
+  if(selecting)picker();
+  else if(child())await kids();
+ }finally{
+  loading=false;
+  if(!handoff && (window.ApiClient!==client || client.accessToken()!==token))setTimeout(refresh,0);
+ }
 }
 const refresh=()=>connect().catch(showError);
 for(const event of ['hashchange','pageshow','viewshow','focus'])window.addEventListener(event,refresh);

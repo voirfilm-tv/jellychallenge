@@ -59,6 +59,9 @@ public sealed class Accounts : IDisposable
         return p;
     }
 
+    public int[] Thresholds() => ratings.GetParentalRatings().Select(x=>x.RatingScore?.Score)
+        .Where(x=>x is >=0 and <=16).Select(x=>x!.Value).Distinct().Order().ToArray();
+
     private UserPolicy Policy(User owner,Profile m)
     {
         var p=Parent(owner);
@@ -75,9 +78,8 @@ public sealed class Accounts : IDisposable
         p.BlockedTags=p.BlockedTags.Concat(m.Tags).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (m.Age>0)
         {
-            if (m.Age is not (3 or 6 or 10 or 13 or 16)) throw new Denied();
-            p.MaxParentalRating=ratings.GetParentalRatings().Select(x=>x.RatingScore?.Score)
-                .Where(x=>x.HasValue && x.Value>=0 && x.Value<=m.Age).Max() ?? throw new Denied();
+            if (m.Age is <3 or >17) throw new Denied();
+            p.MaxParentalRating=Thresholds().Where(x=>x<=m.Age).Cast<int?>().Max() ?? throw new Denied();
             p.MaxParentalSubRating=0;
             if (!m.Unrated || !Plugin.Options.PermitUnrated) p.BlockUnratedItems=Enum.GetValues<UnratedItem>();
         }
