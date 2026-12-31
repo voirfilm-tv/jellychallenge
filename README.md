@@ -1,4 +1,4 @@
-![Jellyfin Family](family-catalog-v1.jpg)
+![Jellyfin Family](family-catalog-v2.jpg)
 
 # Jellyfin Family
 

@@ -4,7 +4,7 @@ import http.server, threading, hashlib
 catalog=json.loads((ROOT/'manifest.json').read_text())
 assert len(catalog)==1 and catalog[0]['guid']==GUID
 version=catalog[0]['versions'][0]
-art=ROOT/'family-catalog-v1.jpg'
+art=ROOT/'family-catalog-v2.jpg'
 assert catalog[0]['imageUrl'].endswith('/'+art.name)
 archive=ROOT/version['sourceUrl'].split('/')[-1]
 assert hashlib.md5(archive.read_bytes(),usedforsecurity=False).hexdigest().upper()==version['checksum']
@@ -37,6 +37,7 @@ try:
  print('Detected',url)
  admin('/Packages/Installed/Jellyfin%20Family?assemblyGuid='+GUID,{})
  path=next((l.base/'plugins').rglob('Jellyfin.Plugin.Family.dll'))
+ assert (path.parent/art.name).read_bytes()==art.read_bytes()
  with zipfile.ZipFile(archive) as z:assert path.read_bytes()==z.read(path.name)
  l.stop();print('Restart',l.start())
  assert admin('/Family/Admin')['Version']==version['version']

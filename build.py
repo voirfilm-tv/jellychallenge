@@ -21,7 +21,7 @@ with zipfile.ZipFile(name) as package:
  assert package.namelist()==[dll.name] and package.testzip() is None and package.read(dll.name).startswith(b'MZ')
 raw=Path(name).read_bytes()
 item=dict(name='Jellyfin Family',guid=guid,category='General',owner='voirfilm-tv',
- imageUrl=url+'family-catalog-v1.jpg',
+ imageUrl=url+'family-catalog-v2.jpg',
  overview='Version de test • Profils et espace Kids pour Jellyfin 12.4',
  description='Expérimental. Réservé à une instance de test. Activation administrateur nécessaire. Protection des appareils partagés et affiches publiques incomplète.',
  versions=[dict(version=version,targetAbi='12.4.0.0',timestamp='2026-12-31T11:55:00Z',
