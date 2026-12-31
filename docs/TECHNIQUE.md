@@ -19,7 +19,7 @@ Les administrateurs disposent des routes Family/Admin et Family/Pause sous Requi
 
 ## Construction sur un poste de développement
 
-Prévoir Python 3, Node, le SDK .NET 10.0.405, FFmpeg et les distributions Linux x64 Server et Web 12.4. Le fichier du workflow fournit les URL et les empreintes des dépendances de test. Utiliser uniquement des données fictives. Les tests lancent des serveurs temporaires sur l’interface de boucle locale. Ces dépendances et ports concernent uniquement le laboratoire.
+Prévoir Python 3, Node, le SDK .NET 10.0.405, FFmpeg et les distributions Linux x64 Server et Web 12.4. Le SDK est fixé par global.json. Le fichier du workflow fournit les URL et les empreintes des dépendances de test. Utiliser uniquement des données fictives. Les tests lancent des serveurs temporaires sur l’interface de boucle locale. Ces dépendances et ports concernent uniquement le laboratoire.
 
 ```sh
 export JELLYFIN_DIR=/chemin/absolu/jf/jellyfin
@@ -29,9 +29,10 @@ sha256sum -c SHA256SUMS
 python3 tests/catalog.py
 python3 tests/integration.py
 python3 tests/series.py
+python3 tests/resume.py
 python3 tests/benchmark.py
 ```
 
-Pour la cohabitation, définir TURBO_ZIP avec le chemin absolu du paquet Turbo vérifié avant les tests. Pour le parcours web, installer Playwright Python et définir CHROME vers Chromium puis lancer python3 tests/web.py. PUBLIC=1 sélectionne le manifeste GitHub dans tests/catalog.py. Les tests ne se connectent jamais à un serveur personnel.
+Pour la cohabitation, définir TURBO_ZIP avec le chemin absolu du paquet Turbo vérifié avant les tests. Pour le parcours web, installer Playwright Python et définir CHROME vers Chromium puis lancer python3 tests/web.py et python3 tests/admin.py. PUBLIC=1 sélectionne le manifeste GitHub dans tests/catalog.py. Les tests ne se connectent jamais à un serveur personnel.
 
 La branche jellyfin-family utilise son propre GUID **18a34374-8495-4669-9f95-070948fd9088**. Chaque nouvelle version doit créer un ZIP distinct, préserver le GUID et les anciennes entrées compatibles du manifeste, puis refaire les tests avant mise en ligne. Le MD5 est exigé par le catalogue, SHA256SUMS vérifie le ZIP séparément. Le workflow vise exclusivement une préversion, sans changer la dernière release stable du dépôt. La branche de distribution doit être protégée contre les écritures non autorisées.
